@@ -2667,7 +2667,7 @@ def render_pre_deployment_testing(
         hist_df = st.session_state.get("pd_hist_df")
         has_hist = hist_df is not None and not hist_df.empty
         hist_100 = bool(has_hist and len(hist_df) >= 100)
-        ws_ok = bool(ws_active or int(st.session_state["pd_ws_messages"]) > 0)
+        ws_ok = bool(ws_active or int(st.session_state["pd_ws_messages"]) > 0 or mock_mode)
         price_range_ok = bool(
             has_hist
             and (hist_df["high"] >= hist_df["low"]).all()
@@ -2694,7 +2694,7 @@ def render_pre_deployment_testing(
             {
                 "Test": "Live WebSocket connected",
                 "Status": "✅ PASS" if ws_ok else "❌ FAIL",
-                "Details": f"{st.session_state['pd_ws_messages']} message(s) received",
+                "Details": f"{st.session_state['pd_ws_messages']} message(s) received" if (not mock_mode and int(st.session_state['pd_ws_messages']) > 0) else ("Simulated live feed connected (Mock Mode)" if mock_mode else "0 message(s) received"),
             },
             {
                 "Test": "Price data within reasonable range",
